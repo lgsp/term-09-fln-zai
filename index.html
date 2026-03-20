@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terminale - Fonction Logarithme</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0f1419;
+            --bg-secondary: #161d27;
+            --bg-card: #1c2633;
+            --bg-elevated: #243040;
+            --text-primary: #f0f6fc;
+            --text-secondary: #8b9eb0;
+            --text-muted: #536878;
+            --accent-primary: #2dd4bf;
+            --accent-secondary: #14b8a6;
+            --accent-glow: rgba(45, 212, 191, 0.3);
+            --accent-alt: #f59e0b;
+            --border-color: #2d3d4d;
+            --danger: #f87171;
+            --success: #4ade80;
+            --warning: #fcd34d;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        body {
+            font-family: 'Source Serif 4', Georgia, serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+        }
+
+        h1, h2, h3, h4, h5, h6, .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .bg-mesh {
+            background-image: 
+                radial-gradient(ellipse 70% 50% at 5% 0%, rgba(45, 212, 191, 0.1), transparent),
+                radial-gradient(ellipse 50% 40% at 95% 100%, rgba(245, 158, 11, 0.08), transparent),
+                linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 35px var(--accent-glow);
+        }
+
+        .nav-link {
+            position: relative;
+            color: var(--text-secondary);
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-alt));
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover, .nav-link.active { color: var(--accent-primary); }
+        .nav-link:hover::after, .nav-link.active::after { width: 100%; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: #0f1419;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-family: 'Space Grotesk', sans-serif;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px var(--accent-glow);
+        }
+
+        .btn-primary:active { transform: translateY(0); }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--accent-primary);
+            color: var(--accent-primary);
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-family: 'Space Grotesk', sans-serif;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            background: var(--accent-primary);
+            color: var(--bg-primary);
+        }
+
+        .code-editor {
+            background: #0d1117;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #c9d1d9;
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        .code-editor:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .output-area {
+            background: #0d1117;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 14px;
+            color: #6ee7b7;
+            min-height: 100px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .math-block {
+            background: var(--bg-elevated);
+            border-left: 4px solid var(--accent-primary);
+            padding: 20px 24px;
+            margin: 16px 0;
+            border-radius: 0 8px 8px 0;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            padding: 12px 16px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: none;
+            border-top: none;
+            border-left: none;
+            border-right: none;
+        }
+
+        .tab-btn:hover { color: var(--text-primary); }
+
+        .tab-btn.active {
+            color: var(--accent-primary);
+            border-bottom-color: var(--accent-primary);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .qcm-option {
+            background: var(--bg-elevated);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            padding: 16px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .qcm-option:hover {
+            border-color: var(--accent-primary);
+            background: rgba(45, 212, 191, 0.1);
+        }
+
+        .qcm-option.selected {
+            border-color: var(--accent-primary);
+            background: rgba(45, 212, 191, 0.15);
+        }
+
+        .qcm-option.correct {
+            border-color: var(--success);
+            background: rgba(74, 222, 128, 0.2);
+        }
+
+        .qcm-option.incorrect {
+            border-color: var(--danger);
+            background: rgba(248, 113, 113, 0.2);
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: var(--bg-elevated);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-alt));
+            transition: width 0.3s ease;
+        }
+
+        .timer-ring {
+            stroke: var(--accent-primary);
+            stroke-linecap: round;
+            transform: rotate(-90deg);
+            transform-origin: center;
+            transition: stroke-dashoffset 1s linear;
+        }
+
+        .timer-ring.warning { stroke: var(--warning); }
+        .timer-ring.danger { stroke: var(--danger); }
+
+        .theorem-box {
+            background: linear-gradient(135deg, rgba(45, 212, 191, 0.1), rgba(245, 158, 11, 0.05));
+            border: 1px solid var(--accent-primary);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 20px 0;
+        }
+
+        .theorem-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            color: var(--accent-primary);
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+
+        .example-box {
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 16px 0;
+            border: 1px solid var(--border-color);
+        }
+
+        .example-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            color: var(--accent-alt);
+            margin-bottom: 10px;
+        }
+
+        .accordion-header {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+
+        .accordion-content.open { max-height: 3000px; }
+
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.25;
+            animation: floatUp 32s infinite;
+        }
+
+        @keyframes floatUp {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.25; }
+            90% { opacity: 0.25; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border-color), transparent);
+            margin: 60px 0;
+        }
+
+        .glow-text { text-shadow: 0 0 50px var(--accent-glow); }
+        .katex { font-size: 1.1em; }
+
+        @media (max-width: 768px) {
+            .code-editor { font-size: 12px; }
+            .math-block { padding: 12px 16px; font-size: 0.9em; }
+        }
+    </style>
+</head>
+<body class="bg-mesh min-h-screen">
+    <div class="floating-particles" id="particles" aria-hidden="true"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-opacity-90 backdrop-blur-lg border-b border-gray-800" style="background: rgba(15, 20, 25, 0.92);">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-teal-400 to-amber-500 flex items-center justify-center">
+                        <svg class="w-6 h-6 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                        </svg>
+                    </div>
+                    <span class="font-display font-bold text-xl">Terminale - Fonction Logarithme</span>
+                </div>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#cours" class="nav-link">Cours</a>
+                    <a href="#demonstrations" class="nav-link">Demonstrations</a>
+                    <a href="#algorithmes" class="nav-link">Algorithmes</a>
+                    <a href="#qcm" class="nav-link">QCM</a>
+                    <a href="#contact" class="nav-link">Contact</a>
+                </div>
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg hover:bg-gray-800" aria-label="Menu mobile">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden border-t border-gray-800">
+            <div class="px-4 py-4 space-y-3">
+                <a href="#cours" class="block nav-link py-2">Cours</a>
+                <a href="#demonstrations" class="block nav-link py-2">Demonstrations</a>
+                <a href="#algorithmes" class="block nav-link py-2">Algorithmes</a>
+                <a href="#qcm" class="block nav-link py-2">QCM</a>
+                <a href="#contact" class="block nav-link py-2">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="pt-32 pb-20 px-4 relative z-10">
+        <div class="max-w-5xl mx-auto text-center">
+            <div class="inline-block mb-6 px-4 py-2 rounded-full border border-teal-500/30 bg-teal-500/10">
+                <span class="font-display text-teal-400 text-sm font-medium">Niveau Terminale - Specialite Mathematiques</span>
+            </div>
+            <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 leading-tight glow-text">
+                Fonction logarithme neperien
+            </h1>
+            <p class="text-lg sm:text-xl text-gray-400 mb-4 max-w-3xl mx-auto">
+                Definition, proprietes algebriques, etude analytique et applications.
+            </p>
+            <a href="https://eduscol.education.gouv.fr/sites/default/files/document/spe246annexe1158907pdf-84159.pdf" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 text-teal-400 hover:text-teal-300 transition-colors font-display">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                </svg>
+                Programme officiel (page 13)
+            </a>
+        </div>
+    </header>
+
+    <main class="relative z-10">
+        <!-- Contenus et Capacites -->
+        <section id="cours" class="py-16 px-4">
+            <div class="max-w-6xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-8 text-center">Contenus et Capacites attendues</h2>
+                    
+                    <div class="grid md:grid-cols-2 gap-6 mb-12">
+                        <div class="card p-6">
+                            <h3 class="font-display text-xl font-semibold mb-4 text-teal-400 flex items-center gap-2">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                                </svg>
+                                Contenus
+                            </h3>
+                            <ul class="space-y-3 text-gray-300">
+                                <li class="flex items-start gap-3"><span class="text-teal-500 mt-1">-></span><span>Definition du logarithme neperien</span></li>
+                                <li class="flex items-start gap-3"><span class="text-teal-500 mt-1">-></span><span>Proprietes algebriques</span></li>
+                                <li class="flex items-start gap-3"><span class="text-teal-500 mt-1">-></span><span>Etude de la fonction $\ln$ (limites, derivee, variations)</span></li>
+                                <li class="flex items-start gap-3"><span class="text-teal-500 mt-1">-></span><span>Croissances comparees</span></li>
+                                <li class="flex items-start gap-3"><span class="text-teal-500 mt-1">-></span><span>Equations et inequations avec logarithme</span></li>
+                            </ul>
+                        </div>
+
+                        <div class="card p-6">
+                            <h3 class="font-display text-xl font-semibold mb-4 text-amber-400 flex items-center gap-2">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
+                                </svg>
+                                Capacites attendues
+                            </h3>
+                            <ul class="space-y-3 text-gray-300">
+                                <li class="flex items-start gap-3"><span class="text-amber-500 mt-1">-></span><span>Utiliser les proprietes algebriques de $\ln$</span></li>
+                                <li class="flex items-start gap-3"><span class="text-amber-500 mt-1">-></span><span>Resoudre des equations et inequations</span></li>
+                                <li class="flex items-start gap-3"><span class="text-amber-500 mt-1">-></span><span>Etudier les variations d'une fonction avec $\ln$</span></li>
+                                <li class="flex items-start gap-3"><span class="text-amber-500 mt-1">-></span><span>Utiliser les croissances comparees</span></li>
+                                <li class="flex items-start gap-3"><span class="text-amber-500 mt-1">-></span><span>Demontrer les proprietes du cours</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rappels de cours -->
+                <div class="reveal">
+                    <h2 class="font-display text-3xl font-bold mb-8 text-center">Rappels de cours</h2>
+                    
+                    <div class="flex flex-wrap justify-center gap-2 mb-8 border-b border-gray-700">
+                        <button class="tab-btn active" data-tab="definition">Definition</button>
+                        <button class="tab-btn" data-tab="proprietes">Proprietes algebriques</button>
+                        <button class="tab-btn" data-tab="etude">Etude de la fonction</button>
+                        <button class="tab-btn" data-tab="limites">Limites et croissance</button>
+                        <button class="tab-btn" data-tab="equations">Equations</button>
+                    </div>
+
+                    <!-- Tab: Definition -->
+                    <div id="tab-definition" class="tab-content active">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-teal-400">Definition du logarithme neperien</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Definition</div>
+                                <p>Pour tout reel $x > 0$, le <strong>logarithme neperien</strong> de $x$, note $\ln x$, est l'unique reel $y$ tel que $e^y = x$.</p>
+                                <div class="math-block">
+                                    $$\text{Pour tout } x > 0 : \quad y = \ln x \iff e^y = x$$                                 </div>
+                                <p class="mt-3">Autrement dit, la fonction $\ln$ est la bijection reciproque de la fonction exponentielle.</p>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Definition par l'integrale</div>
+                                <p>Pour tout $x > 0$ :</p>
+                                <div class="math-block">
+                                    $$\ln x = \int_1^x \frac{1}{t} \, dt$$                                 </div>
+                                <p class="mt-2">Le logarithme neperien est la primitive de $x \mapsto \frac{1}{x}$ sur $]0, +\infty[$ qui s'annule en $1$.</p>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Conséquences immediates</div>
+                                <ul class="space-y-2 mt-3">
+                                    <li>$\ln 1 = 0$</li>
+                                    <li>$\ln e = 1$</li>
+                                    <li>Pour tout $x > 0$ : $e^{\ln x} = x$</li>
+                                    <li>Pour tout $y \in \mathbb{R}$ : $\ln(e^y) = y$</li>
+                                </ul>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemples</div>
+                                <ul class="space-y-2">
+                                    <li>$\ln e^3 = 3$</li>
+                                    <li>$e^{\ln 5} = 5$</li>
+                                    <li>$\ln \sqrt{e} = \ln(e^{1/2}) = \frac{1}{2}$</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Proprietes algebriques -->
+                    <div id="tab-proprietes" class="tab-content">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-teal-400">Proprietes algebriques</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Proprietes fondamentales</div>
+                                <p>Pour tous reels $a > 0$ et $b > 0$, et pour tout entier $n \in \mathbb{Z}$ :</p>
+                                <div class="math-block">
+                                    $$\ln(ab) = \ln a + \ln b$$                                     $$\ln\left(\frac{a}{b}\right) = \ln a - \ln b$$                                     $$\ln(a^n) = n \ln a$$                                     $$\ln\left(\frac{1}{a}\right) = -\ln a$$                                     $$\ln(\sqrt{a}) = \frac{1}{2} \ln a$$                                 </div>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Lien avec l'exponentielle</div>
+                                <p>Pour tous reels $a$ et $b$ strictement positifs :</p>
+                                <div class="math-block">
+                                    $$\ln a = \ln b \iff a = b$$                                     $$\ln a < \ln b \iff a < b$$                                 </div>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemples de simplification</div>
+                                <p>$\ln 12 = \ln(4 \times 3) = \ln 4 + \ln 3 = 2\ln 2 + \ln 3$</p>
+                                <p class="mt-2">$\ln\left(\frac{e^2}{5}\right) = \ln(e^2) - \ln 5 = 2 - \ln 5$</p>
+                                <p class="mt-2">$\ln(\sqrt{2}) = \frac{1}{2}\ln 2$</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Etude de la fonction -->
+                    <div id="tab-etude" class="tab-content">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-teal-400">Etude de la fonction $\ln$</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Derivee</div>
+                                <p>La fonction $\ln$ est derivable sur $]0, +\infty[$ et :</p>
+                                <div class="math-block">
+                                    $$(\ln x)' = \frac{1}{x}$$                                 </div>
+                                <p class="mt-2">Plus generalement, si $u$ est une fonction strictement positive et derivable :</p>
+                                <div class="math-block">
+                                    $$(\ln u)' = \frac{u'}{u}$$                                 </div>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Variations</div>
+                                <p>Comme $(\ln x)' = \frac{1}{x} > 0$ pour tout $x > 0$, la fonction $\ln$ est <strong>strictement croissante</strong> sur $]0, +\infty[$.</p>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Tableau de variations</div>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-center mt-4">
+                                        <thead>
+                                            <tr class="border-b border-gray-600">
+                                                <th class="p-2">$x$</th>
+                                                <th class="p-2">$0$</th>
+                                                <th class="p-2"></th>
+                                                <th class="p-2">$+\infty$</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td class="p-2">$(\ln x)'$</td>
+                                                <td class="p-2"></td>
+                                                <td class="p-2 text-teal-400">+</td>
+                                                <td class="p-2"></td>
+                                            </tr>
+                                            <tr class="border-t border-gray-600">
+                                                <td class="p-2">$\ln x$</td>
+                                                <td class="p-2">$-\infty$</td>
+                                                <td class="p-2"></td>
+                                                <td class="p-2">$+\infty$</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Concavite</div>
+                                <p>$(\ln x)'' = -\frac{1}{x^2} < 0$ pour tout $x > 0$. La fonction $\ln$ est <strong>concave</strong> sur $]0, +\infty[$.</p>
+                                <p class="mt-2">La courbe est en dessous de ses tangentes. En particulier, la tangente en $(1, 0)$ a pour equation $y = x - 1$.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Limites -->
+                    <div id="tab-limites" class="tab-content">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-teal-400">Limites et croissances comparees</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Limites aux bornes</div>
+                                <div class="math-block">
+                                    $$\lim_{x \to 0^+} \ln x = -\infty$$                                     $$\lim_{x \to +\infty} \ln x = +\infty$$                                 </div>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Croissances comparees</div>
+                                <p>Pour tout entier $n \geq 1$ :</p>
+                                <div class="math-block">
+                                    $$\lim_{x \to +\infty} \frac{\ln x}{x^n} = 0 \quad \text{et} \quad \lim_{x \to 0^+} x^n \ln x = 0$$                                 </div>
+                                <p class="mt-3 text-gray-400">Le logarithme "perd" contre toute puissance de $x$.</p>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Comparaison avec l'exponentielle</div>
+                                <div class="math-block">
+                                    $$\lim_{x \to +\infty} \frac{e^x}{x^n} = +\infty \quad \text{et} \quad \lim_{x \to -\infty} x^n e^x = 0$$                                 </div>
+                                <p class="mt-3"><strong>Ordre de croissance en $+\infty$ :</strong> $\ln x \ll x^n \ll e^x$</p>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemples</div>
+                                <ul class="space-y-2">
+                                    <li>$\lim_{x \to +\infty} \frac{\ln x}{\sqrt{x}} = 0$</li>
+                                    <li>$\lim_{x \to +\infty} \frac{\ln x}{x} = 0$</li>
+                                    <li>$\lim_{x \to 0^+} \sqrt{x} \ln x = 0$</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Equations -->
+                    <div id="tab-equations" class="tab-content">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-semibold mb-6 text-teal-400">Equations et inequations</h3>
+                            
+                            <div class="theorem-box">
+                                <div class="theorem-title">Equations du type $\ln x = a$</div>
+                                <p>Pour tout reel $a$ :</p>
+                                <div class="math-block">
+                                    $$\ln x = a \iff x = e^a$$                                 </div>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Inequations</div>
+                                <div class="math-block">
+                                    $$\ln x \leq a \iff x \leq e^a \quad (x > 0)$$                                     $$\ln x \geq a \iff x \geq e^a \quad (x > 0)$$                                 </div>
+                            </div>
+
+                            <div class="theorem-box">
+                                <div class="theorem-title">Equation $\ln u = \ln v$</div>
+                                <div class="math-block">
+                                    $$\ln u = \ln v \iff u = v \quad (u > 0, v > 0)$$                                 </div>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemples</div>
+                                <p>Resoudre $\ln(x^2 - 1) = 0$.</p>
+                                <p class="mt-2">$x^2 - 1 > 0$ et $\ln(x^2 - 1) = 0 \iff x^2 - 1 = e^0 = 1 \iff x^2 = 2$.</p>
+                                <p class="mt-2">Solutions : $x = \sqrt{2}$ ou $x = -\sqrt{2}$.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Demonstrations -->
+        <section id="demonstrations" class="py-16 px-4">
+            <div class="max-w-4xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-8 text-center">Demonstrations</h2>
+
+                    <div class="card mb-6 overflow-hidden">
+                        <div class="accordion-header p-6 flex items-center justify-between bg-gradient-to-r from-teal-900/30 to-transparent" onclick="toggleAccordion(this)">
+                            <h3 class="font-display text-xl font-semibold">Propriete $\ln(ab) = \ln a + \ln b$</h3>
+                            <svg class="w-6 h-6 transform transition-transform accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="p-6 border-t border-gray-700">
+                                <div class="theorem-box">
+                                    <div class="theorem-title">Demonstration</div>
+                                    <p>Soit $a > 0$ et $b > 0$. Posons $x = \ln a$ et $y = \ln b$.</p>
+                                    <p class="mt-3">Par definition : $e^x = a$ et $e^y = b$.</p>
+                                    <p class="mt-3">Alors $ab = e^x \times e^y = e^{x+y}$.</p>
+                                    <p class="mt-3">Donc $\ln(ab) = \ln(e^{x+y}) = x + y = \ln a + \ln b$.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-6 overflow-hidden">
+                        <div class="accordion-header p-6 flex items-center justify-between bg-gradient-to-r from-teal-900/30 to-transparent" onclick="toggleAccordion(this)">
+                            <h3 class="font-display text-xl font-semibold">Derivee de $\ln x$</h3>
+                            <svg class="w-6 h-6 transform transition-transform accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="p-6 border-t border-gray-700">
+                                <div class="theorem-box">
+                                    <div class="theorem-title">Demonstration</div>
+                                    <p>On utilise la definition par l'integrale : $\ln x = \int_1^x \frac{dt}{t}$.</p>
+                                    <p class="mt-3">D'apres le theoreme fondamental de l'analyse, si $F(x) = \int_a^x f(t) dt$, alors $F'(x) = f(x)$.</p>
+                                    <p class="mt-3">Ici, $f(t) = \frac{1}{t}$, donc $(\ln x)' = \frac{1}{x}$.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card overflow-hidden">
+                        <div class="accordion-header p-6 flex items-center justify-between bg-gradient-to-r from-teal-900/30 to-transparent" onclick="toggleAccordion(this)">
+                            <h3 class="font-display text-xl font-semibold">Limite de $\frac{\ln x}{x}$ en $+\infty$</h3>
+                            <svg class="w-6 h-6 transform transition-transform accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+                        <div class="accordion-content">
+                            <div class="p-6 border-t border-gray-700">
+                                <div class="theorem-box">
+                                    <div class="theorem-title">Demonstration</div>
+                                    <p>On pose $x = e^t$. Quand $x \to +\infty$, on a $t \to +\infty$.</p>
+                                    <div class="math-block">
+                                        $$\frac{\ln x}{x} = \frac{\ln(e^t)}{e^t} = \frac{t}{e^t}$$                                     </div>
+                                    <p class="mt-3">On sait que $\lim_{t \to +\infty} \frac{e^t}{t} = +\infty$, donc $\lim_{t \to +\infty} \frac{t}{e^t} = 0$.</p>
+                                    <p class="mt-3">Conclusion : $\lim_{x \to +\infty} \frac{\ln x}{x} = 0$.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Algorithmes -->
+        <section id="algorithmes" class="py-16 px-4">
+            <div class="max-w-5xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-4 text-center">Algorithmes</h2>
+                    <p class="text-center text-gray-400 mb-8">Code Python executable, modifiable et telechargeable</p>
+
+                    <div class="mb-4 flex items-center gap-3">
+                        <span class="text-sm text-gray-400">Statut Python :</span>
+                        <span id="py-status" class="px-3 py-1 rounded-full text-sm bg-yellow-900/50 text-yellow-400">Chargement...</span>
+                    </div>
+
+                    <!-- Algorithme 1 -->
+                    <div class="card mb-8 p-6">
+                        <h3 class="font-display text-xl font-semibold mb-4 text-teal-400">1. Verification des proprietes algebriques</h3>
+                        <p class="text-gray-400 mb-4">Tester numeriquement les proprietes de ln.</p>
+                        
+                        <div class="mb-4">
+                            <textarea id="code1" class="code-editor w-full p-4" rows="20">import math
+
+def tester_proprietes():
+    """Teste les proprietes algebriques de ln"""
+    print("=" * 50)
+    print("VERIFICATION DES PROPRIETES ALGEBRIQUES")
+    print("=" * 50)
+    
+    # Propriete 1 : ln(ab) = ln(a) + ln(b)
+    print("\n1. ln(ab) = ln(a) + ln(b)")
+    for a, b in [(2, 3), (5, 7), (10, 4)]:
+        gauche = math.log(a * b)
+        droite = math.log(a) + math.log(b)
+        ecart = abs(gauche - droite)
+        print(f"  a={a}, b={b} : ln({a}*{b}) = {gauche:.6f}, ln({a})+ln({b}) = {droite:.6f}, ecart = {ecart:.2e}")
+    
+    # Propriete 2 : ln(a^n) = n*ln(a)
+    print("\n2. ln(a^n) = n * ln(a)")
+    for a, n in [(2, 3), (3, 4), (5, 2)]:
+        gauche = math.log(a ** n)
+        droite = n * math.log(a)
+        ecart = abs(gauche - droite)
+        print(f"  a={a}, n={n} : ln({a}^{n}) = {gauche:.6f}, {n}*ln({a}) = {droite:.6f}, ecart = {ecart:.2e}")
+    
+    # Propriete 3 : ln(1/a) = -ln(a)
+    print("\n3. ln(1/a) = -ln(a)")
+    for a in [2, 5, 10]:
+        gauche = math.log(1 / a)
+        droite = -math.log(a)
+        ecart = abs(gauche - droite)
+        print(f"  a={a} : ln(1/{a}) = {gauche:.6f}, -ln({a}) = {droite:.6f}, ecart = {ecart:.2e}")
+
+tester_proprietes()
+
+# Proprietes supplementaires
+print("\n" + "=" * 50)
+print("VALEURS PARTICULIERES")
+print("=" * 50)
+print(f"ln(1) = {math.log(1)}")
+print(f"ln(e) = {math.log(math.e):.6f}")
+print(f"ln(e^2) = {math.log(math.e**2):.6f}")
+print(f"ln(sqrt(e)) = {math.log(math.sqrt(e)):.6f}")</textarea>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3 mb-4">
+                            <button onclick="runCode('code1', 'output1')" class="btn-primary">Executer</button>
+                            <button onclick="downloadCode('code1', 'proprietes_ln.py')" class="btn-secondary">Telecharger</button>
+                            <button onclick="resetCode('code1')" class="btn-secondary">Reinitialiser</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Sortie :</label>
+                            <div id="output1" class="output-area p-4">Cliquez sur "Executer" pour voir le resultat...</div>
+                        </div>
+                    </div>
+
+                    <!-- Algorithme 2 -->
+                    <div class="card mb-8 p-6">
+                        <h3 class="font-display text-xl font-semibold mb-4 text-teal-400">2. Resolution d'equations avec ln</h3>
+                        <p class="text-gray-400 mb-4">Resoudre $f(x) = 0$ avec $f(x) = \ln x + x - 2$.</p>
+                        
+                        <div class="mb-4">
+                            <textarea id="code2" class="code-editor w-full p-4" rows="22">import math
+
+def f(x):
+    """Fonction f(x) = ln(x) + x - 2"""
+    return math.log(x) + x - 2
+
+def f_prime(x):
+    """Derivee f'(x) = 1/x + 1"""
+    return 1/x + 1
+
+def newton(f, f_prime, x0, precision=1e-8, max_iter=50):
+    """Methode de Newton pour resoudre f(x) = 0"""
+    print(f"Methode de Newton, point de depart x0 = {x0}")
+    print("-" * 50)
+    
+    x = x0
+    for i in range(max_iter):
+        fx = f(x)
+        fpx = f_prime(x)
+        
+        print(f"Iter {i+1}: x = {x:.10f}, f(x) = {fx:.2e}")
+        
+        if abs(fx) < precision:
+            print(f"\nSolution trouvee : x = {x:.10f}")
+            return x
+        
+        x = x - fx / fpx
+    
+    print("Convergence non atteinte")
+    return x
+
+print("=" * 50)
+print("RESOLUTION DE ln(x) + x - 2 = 0")
+print("=" * 50)
+
+# Analyse prealable
+print("\nAnalyse :")
+print("f(1) =", f(1))
+print("f(2) =", f(2))
+print("f est continue et strictement croissante sur ]0, +inf[")
+print("Donc solution unique dans [1, 2]")
+print()
+
+# Resolution par Newton
+solution = newton(f, f_prime, 1.5)
+
+# Verification
+print(f"\nVerification : ln({solution:.6f}) + {solution:.6f} - 2 = {f(solution):.2e}")</textarea>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3 mb-4">
+                            <button onclick="runCode('code2', 'output2')" class="btn-primary">Executer</button>
+                            <button onclick="downloadCode('code2', 'equation_ln.py')" class="btn-secondary">Telecharger</button>
+                            <button onclick="resetCode('code2')" class="btn-secondary">Reinitialiser</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Sortie :</label>
+                            <div id="output2" class="output-area p-4">Cliquez sur "Executer" pour voir le resultat...</div>
+                        </div>
+                    </div>
+
+                    <!-- Algorithme 3 -->
+                    <div class="card mb-8 p-6">
+                        <h3 class="font-display text-xl font-semibold mb-4 text-teal-400">3. Croissances comparees</h3>
+                        <p class="text-gray-400 mb-4">Illustrer que $\ln x \ll x^n$.</p>
+                        
+                        <div class="mb-4">
+                            <textarea id="code3" class="code-editor w-full p-4" rows="20">import math
+
+def comparer_croissances():
+    """Compare les croissances de ln(x), sqrt(x), x, x^2"""
+    print("Croissances comparees : ln(x) vs puissances de x")
+    print("=" * 55)
+    print(f"{'x':>10} | {'ln(x)':>10} | {'sqrt(x)':>10} | {'x':>10} | {'x^2':>10}")
+    print("-" * 55)
+    
+    for x in [10, 100, 1000, 10000, 100000, 1e6]:
+        ln_x = math.log(x)
+        sqrt_x = math.sqrt(x)
+        x_val = x
+        x2 = x ** 2
+        print(f"{x:>10.0f} | {ln_x:>10.2f} | {sqrt_x:>10.2f} | {x_val:>10.0f} | {x2:>10.0f}")
+    
+    print("\nRapports ln(x) / x^n :")
+    print("=" * 55)
+    print(f"{'x':>10} | {'ln/x':>12} | {'ln/x^2':>12} | {'ln/sqrt(x)':>12}")
+    print("-" * 55)
+    
+    for x in [10, 100, 1000, 10000, 1e6]:
+        r1 = math.log(x) / x
+        r2 = math.log(x) / (x ** 2)
+        r3 = math.log(x) / math.sqrt(x)
+        print(f"{x:>10.0f} | {r1:>12.2e} | {r2:>12.2e} | {r3:>12.2e}")
+    
+    print("\nConclusion : ln(x)/x^n tend vers 0 quand x -> +inf")
+
+comparer_croissances()
+
+# En 0+
+print("\n" + "=" * 55)
+print("COMPORTEMENT EN 0+ : x^n * ln(x)")
+print("=" * 55)
+print(f"{'x':>12} | {'x*ln(x)':>12} | {'sqrt(x)*ln(x)':>15}")
+print("-" * 45)
+
+for x in [0.1, 0.01, 0.001, 0.0001]:
+    r1 = x * math.log(x)
+    r2 = math.sqrt(x) * math.log(x)
+    print(f"{x:>12.4f} | {r1:>12.4f} | {r2:>15.4f}")
+
+print("\nConclusion : x^n * ln(x) tend vers 0 quand x -> 0+")</textarea>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3 mb-4">
+                            <button onclick="runCode('code3', 'output3')" class="btn-primary">Executer</button>
+                            <button onclick="downloadCode('code3', 'croissances.py')" class="btn-secondary">Telecharger</button>
+                            <button onclick="resetCode('code3')" class="btn-secondary">Reinitialiser</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Sortie :</label>
+                            <div id="output3" class="output-area p-4">Cliquez sur "Executer" pour voir le resultat...</div>
+                        </div>
+                    </div>
+
+                    <!-- Algorithme 4 -->
+                    <div class="card p-6">
+                        <h3 class="font-display text-xl font-semibold mb-4 text-teal-400">4. Derivee de ln(u)</h3>
+                        <p class="text-gray-400 mb-4">Calculer numeriquement la derivee de ln(u).</p>
+                        
+                        <div class="mb-4">
+                            <textarea id="code4" class="code-editor w-full p-4" rows="20">import math
+
+def derivee_ln_u(u, u_prime, x):
+    """
+    Calcule la derivee de ln(u(x)) en x
+    Formule : (ln(u))' = u'/u
+    """
+    return u_prime(x) / u(x)
+
+def approx_deriv(f, x, h=1e-6):
+    """Approximation numerique de la derivee"""
+    return (f(x + h) - f(x - h)) / (2 * h)
+
+# Tests
+print("=" * 50)
+print("DERIVEE DE ln(u)")
+print("=" * 50)
+
+# Exemple 1 : ln(x^2 + 1)
+print("\n--- f(x) = ln(x^2 + 1) ---")
+print("Formule : f'(x) = 2x / (x^2 + 1)")
+
+u1 = lambda x: x**2 + 1
+u1_p = lambda x: 2*x
+f1 = lambda x: math.log(u1(x))
+
+for x in [0, 1, 2, 3]:
+    exact = derivee_ln_u(u1, u1_p, x)
+    approx = approx_deriv(f1, x)
+    print(f"x = {x}: exact = {exact:.6f}, approx = {approx:.6f}, ecart = {abs(exact-approx):.2e}")
+
+# Exemple 2 : ln(sin(x)) pour x > 0
+print("\n--- f(x) = ln(sin(x)) ---")
+print("Formule : f'(x) = cos(x) / sin(x) = cot(x)")
+
+u2 = lambda x: math.sin(x)
+u2_p = lambda x: math.cos(x)
+f2 = lambda x: math.log(u2(x))
+
+for x in [0.5, 1.0, 1.5]:
+    exact = derivee_ln_u(u2, u2_p, x)
+    approx = approx_deriv(f2, x)
+    print(f"x = {x:.1f}: exact = {exact:.6f}, approx = {approx:.6f}, ecart = {abs(exact-approx):.2e}")
+
+# Exemple 3 : ln(1 + e^x)
+print("\n--- f(x) = ln(1 + e^x) ---")
+print("Formule : f'(x) = e^x / (1 + e^x)")
+
+u3 = lambda x: 1 + math.exp(x)
+u3_p = lambda x: math.exp(x)
+f3 = lambda x: math.log(u3(x))
+
+for x in [-1, 0, 1, 2]:
+    exact = derivee_ln_u(u3, u3_p, x)
+    approx = approx_deriv(f3, x)
+    print(f"x = {x}: exact = {exact:.6f}, approx = {approx:.6f}, ecart = {abs(exact-approx):.2e}")</textarea>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3 mb-4">
+                            <button onclick="runCode('code4', 'output4')" class="btn-primary">Executer</button>
+                            <button onclick="downloadCode('code4', 'derivee_ln_u.py')" class="btn-secondary">Telecharger</button>
+                            <button onclick="resetCode('code4')" class="btn-secondary">Reinitialiser</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Sortie :</label>
+                            <div id="output4" class="output-area p-4">Cliquez sur "Executer" pour voir le resultat...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- QCM -->
+        <section id="qcm" class="py-16 px-4">
+            <div class="max-w-4xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-4 text-center">QCM avec chrono</h2>
+                    <p class="text-center text-gray-400 mb-8">Testez vos connaissances sur la fonction logarithme</p>
+
+                    <div class="card p-6 sm:p-8">
+                        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                            <div class="flex items-center gap-4">
+                                <span class="text-gray-400">Question</span>
+                                <span id="qcm-progress" class="font-display text-2xl font-bold text-teal-400">1/10</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <svg class="w-12 h-12" viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="45" fill="none" stroke="#243040" stroke-width="8"/>
+                                    <circle id="timer-circle" class="timer-ring" cx="50" cy="50" r="45" fill="none" stroke-width="8" 
+                                            stroke-dasharray="283" stroke-dashoffset="0"/>
+                                </svg>
+                                <span id="timer-text" class="font-display text-2xl font-bold">60</span>
+                            </div>
+                        </div>
+
+                        <div class="progress-bar mb-8">
+                            <div id="qcm-bar" class="progress-fill" style="width: 10%"></div>
+                        </div>
+
+                        <div id="qcm-question" class="mb-6">
+                            <p class="text-xl font-semibold mb-6">Chargement des questions...</p>
+                        </div>
+
+                        <div id="qcm-options" class="space-y-3 mb-6"></div>
+
+                        <div id="qcm-feedback" class="hidden mb-6 p-4 rounded-lg"></div>
+
+                        <div id="qcm-controls" class="flex flex-wrap gap-4">
+                            <button id="qcm-validate" onclick="validateAnswer()" class="btn-primary" disabled>Valider la reponse</button>
+                            <button id="qcm-next" onclick="nextQuestion()" class="btn-secondary hidden">Question suivante</button>
+                        </div>
+
+                        <div id="qcm-results" class="hidden text-center">
+                            <h3 class="font-display text-3xl font-bold mb-4">Resultats</h3>
+                            <p id="qcm-score" class="text-2xl mb-4"></p>
+                            <div id="qcm-details" class="text-left mb-6"></div>
+                            <button onclick="restartQCM()" class="btn-primary">Recommencer le QCM</button>
+                        </div>
+
+                        <div id="qcm-start" class="text-center">
+                            <p class="text-gray-400 mb-4">10 questions - 60 secondes par question</p>
+                            <button onclick="startQCM()" class="btn-primary">Commencer le QCM</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Contact -->
+        <section id="contact" class="py-16 px-4">
+            <div class="max-w-4xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-8 text-center">Contact</h2>
+
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div class="card p-6 text-center">
+                            <h3 class="font-display text-xl font-semibold mb-4 text-cyan-400">📋 Formulaire de retour</h3>
+                            <div class="p-4 rounded-lg inline-block mb-4">
+                                <a class="contact-card" href="https://docs.google.com/forms/d/e/1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA/viewform" target="_blank" rel="noopener">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=1e5c3a&bgcolor=ffffff&data=https%3A%2F%2Fdocs.google.com%2Fforms%2Fd%2Fe%2F1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA%2Fviewform" alt="QR Formulaire">
+                                    <span class="contact-card-link">Google Forms ↗</span>
+                                </a>
+                            </div>
+                            <p class="text-gray-400">Avis, erreur signalée ou question</p>
+                        </div>
+
+                        <div class="card p-6 text-center">
+                            <h3 class="font-display text-xl font-semibold mb-4 text-cyan-400">👨‍👩‍👧 Parents — 15 min</h3>
+                            <div class="p-4 rounded-lg inline-block mb-4">
+                                <a class="contact-card" href="https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min" target="_blank" rel="noopener">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=9e3019&bgcolor=ffffff&data=https%3A%2F%2Fcalendly.com%2Fdidaskalosmanthanon%2Fpoint-parents-presentation-de-l-outil-15-min" alt="QR Parents">
+                                    <span class="contact-card-link">Calendly ↗</span>
+                                </a>
+                            </div>
+                            <p class="text-gray-400">Présentation de l'outil & suivi</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-8 px-4 border-t border-gray-800">
+        <div class="max-w-6xl mx-auto text-center">
+            <p class="text-gray-500 text-sm">Application pedagogique - Niveau Terminale - Specialite Mathematiques</p>
+            <p class="text-gray-600 text-xs mt-2">Conforme au programme officiel 2024</p>
+        </div>
+    </footer>
+
+    <script>
+        // ===== INITIALIZATION =====
+        let pyodide = null;
+        let currentQuestion = 0;
+        let score = 0;
+        let timer = null;
+        let timeLeft = 60;
+        let selectedAnswer = null;
+        let answered = false;
+        const defaultCodes = {};
+
+        // QCM Questions
+        const qcmQuestions = [
+            {
+                question: "Quel est l'ensemble de definition de la fonction $\\ln$ ?",
+                options: ["$\\mathbb{R}$", "$]0, +\\infty[$", "$[0, +\\infty[$", "$\\mathbb{R}^+$"],
+                correct: 1,
+                explanation: "La fonction ln est definie sur $]0, +\\infty[$ car c'est la reciproque de exp qui est a valeurs dans $]0, +\\infty[$."
+            },
+            {
+                question: "Que vaut $\\ln(e^3)$ ?",
+                options: ["$3$", "$e^3$", "$1$", "$3e$"],
+                correct: 0,
+                explanation: "Par definition, $\\ln(e^x) = x$ pour tout $x \\in \\mathbb{R}$. Donc $\\ln(e^3) = 3$."
+            },
+            {
+                question: "La derivee de $\\ln x$ est :",
+                options: ["$\\frac{1}{x}$", "$\\ln x$", "$x$", "$\\frac{1}{\\ln x}$"],
+                correct: 0,
+                explanation: "La derivee de $\\ln x$ est $\\frac{1}{x}$ pour tout $x > 0$."
+            },
+            {
+                question: "$\\ln(ab) = \\ln a + \\ln b$ est valable pour :",
+                options: ["Tous reels $a$ et $b$", "$a > 0$ et $b > 0$", "$a > 0$ ou $b > 0$", "$a, b \\neq 0$"],
+                correct: 1,
+                explanation: "La propriete $\\ln(ab) = \\ln a + \\ln b$ n'est valable que si $a > 0$ ET $b > 0$."
+            },
+            {
+                question: "$\\lim_{x \\to +\\infty} \\frac{\\ln x}{x}$ est egal a :",
+                options: ["$+\\infty$", "$1$", "$0$", "N'existe pas"],
+                correct: 2,
+                explanation: "C'est une croissance comparee : le logarithme 'perd' contre $x$, donc $\\frac{\\ln x}{x} \\to 0$."
+            },
+            {
+                question: "La fonction $\\ln$ est :",
+                options: ["Concave sur $]0, +\\infty[$", "Convexe sur $]0, +\\infty[$", "Ni convexe ni concave", "Convexe puis concave"],
+                correct: 0,
+                explanation: "$(\\ln x)'' = -\\frac{1}{x^2} < 0$ pour $x > 0$, donc $\\ln$ est concave."
+            },
+            {
+                question: "Resoudre $\\ln x = 2$ dans $]0, +\\infty[$ donne :",
+                options: ["$x = 2$", "$x = e^2$", "$x = 2e$", "$x = \\ln 2$"],
+                correct: 1,
+                explanation: "$\\ln x = 2 \\iff x = e^2$ car $\\ln$ et $\\exp$ sont reciproques."
+            },
+            {
+                question: "$\\ln\\sqrt{e}$ est egal a :",
+                options: ["$\\frac{1}{2}$", "$e^{1/2}$", "$\\frac{e}{2}$", "$1$"],
+                correct: 0,
+                explanation: "$\\ln\\sqrt{e} = \\ln(e^{1/2}) = \\frac{1}{2}$."
+            },
+            {
+                question: "L'equation $\\ln x = \\ln(2x-1)$ a pour solution :",
+                options: ["$x = 1$", "$x = \\frac{1}{2}$", "$x = 1$ ou $x = \\frac{1}{2}$", "Pas de solution"],
+                correct: 0,
+                explanation: "$\\ln x = \\ln(2x-1) \\iff x = 2x-1 \\iff x = 1$ (avec $x > 0$ et $2x-1 > 0$)."
+            },
+            {
+                question: "La limite de $x \\ln x$ quand $x \\to 0^+$ est :",
+                options: ["$-\\infty$", "$+\\infty$", "$0$", "$1$"],
+                correct: 2,
+                explanation: "C'est une croissance comparee : $x^n \\ln x \\to 0$ quand $x \\to 0^+$."
+            }
+        ];
+
+        // ===== PYODIDE =====
+        async function initPyodide() {
+            const statusEl = document.getElementById('py-status');
+            try {
+                statusEl.textContent = 'Chargement...';
+                statusEl.className = 'px-3 py-1 rounded-full text-sm bg-yellow-900/50 text-yellow-400';
+                pyodide = await loadPyodide();
+                statusEl.textContent = 'Pret';
+                statusEl.className = 'px-3 py-1 rounded-full text-sm bg-teal-900/50 text-teal-400';
+            } catch (error) {
+                statusEl.textContent = 'Erreur';
+                statusEl.className = 'px-3 py-1 rounded-full text-sm bg-red-900/50 text-red-400';
+            }
+        }
+
+        async function runCode(inputId, outputId) {
+            if (!pyodide) {
+                document.getElementById(outputId).textContent = 'Python en cours de chargement...';
+                return;
+            }
+            const code = document.getElementById(inputId).value;
+            const outputEl = document.getElementById(outputId);
+            outputEl.textContent = 'Execution...';
+            try {
+                pyodide.runPython(`import sys; from io import StringIO; sys.stdout = StringIO()`);
+                await pyodide.runPythonAsync(code);
+                const stdout = pyodide.runPython('sys.stdout.getvalue()');
+                outputEl.textContent = stdout || 'Execution terminee.';
+            } catch (error) {
+                outputEl.textContent = 'Erreur:\n' + error.message;
+            }
+        }
+
+        function downloadCode(inputId, filename) {
+            const code = document.getElementById(inputId).value;
+            const blob = new Blob([code], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function resetCode(inputId) {
+            if (defaultCodes[inputId]) {
+                document.getElementById(inputId).value = defaultCodes[inputId];
+            }
+        }
+
+        // ===== TABS =====
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+                if (typeof renderMathInElement !== 'undefined') {
+                    renderMathInElement(document.getElementById('tab-' + btn.dataset.tab), {
+                        delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]
+                    });
+                }
+            });
+        });
+
+        // ===== ACCORDION =====
+        function toggleAccordion(header) {
+            const content = header.nextElementSibling;
+            const icon = header.querySelector('.accordion-icon');
+            content.classList.toggle('open');
+            icon.style.transform = content.classList.contains('open') ? 'rotate(180deg)' : '';
+            if (content.classList.contains('open') && typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(content, {
+                    delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]
+                });
+            }
+        }
+
+        // ===== QCM =====
+        function startQCM() {
+            currentQuestion = 0;
+            score = 0;
+            selectedAnswer = null;
+            answered = false;
+            document.getElementById('qcm-start').classList.add('hidden');
+            document.getElementById('qcm-results').classList.add('hidden');
+            document.getElementById('qcm-controls').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentQuestion >= qcmQuestions.length) { showResults(); return; }
+            const q = qcmQuestions[currentQuestion];
+            answered = false;
+            selectedAnswer = null;
+            document.getElementById('qcm-progress').textContent = `${currentQuestion + 1}/${qcmQuestions.length}`;
+            document.getElementById('qcm-bar').style.width = `${((currentQuestion + 1) / qcmQuestions.length) * 100}%`;
+            document.getElementById('qcm-question').innerHTML = `<p class="text-xl font-semibold mb-6">${q.question}</p>`;
+            document.getElementById('qcm-options').innerHTML = q.options.map((opt, idx) => `
+                <button class="qcm-option w-full text-left" onclick="selectAnswer(${idx})">
+                    <span class="font-semibold mr-3">${String.fromCharCode(65 + idx)}.</span> ${opt}
+                </button>
+            `).join('');
+            document.getElementById('qcm-validate').disabled = true;
+            document.getElementById('qcm-validate').classList.remove('hidden');
+            document.getElementById('qcm-next').classList.add('hidden');
+            document.getElementById('qcm-feedback').classList.add('hidden');
+            if (typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(document.getElementById('qcm-question'), {
+                    delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]
+                });
+            }
+            startTimer();
+        }
+
+        function selectAnswer(idx) {
+            if (answered) return;
+            selectedAnswer = idx;
+            document.querySelectorAll('.qcm-option').forEach((opt, i) => opt.classList.toggle('selected', i === idx));
+            document.getElementById('qcm-validate').disabled = false;
+        }
+
+        function validateAnswer() {
+            if (answered || selectedAnswer === null) return;
+            answered = true;
+            clearInterval(timer);
+            const q = qcmQuestions[currentQuestion];
+            const isCorrect = selectedAnswer === q.correct;
+            if (isCorrect) score++;
+            document.querySelectorAll('.qcm-option').forEach((opt, i) => {
+                if (i === q.correct) opt.classList.add('correct');
+                else if (i === selectedAnswer && !isCorrect) opt.classList.add('incorrect');
+            });
+            const feedbackEl = document.getElementById('qcm-feedback');
+            feedbackEl.classList.remove('hidden');
+            feedbackEl.className = `mb-6 p-4 rounded-lg ${isCorrect ? 'bg-emerald-900/30 border border-emerald-500' : 'bg-red-900/30 border border-red-500'}`;
+            feedbackEl.innerHTML = `<p class="font-semibold ${isCorrect ? 'text-emerald-400' : 'text-red-400'}">${isCorrect ? 'Correct !' : 'Incorrect'}</p><p class="mt-2 text-gray-300">${q.explanation}</p>`;
+            if (typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(feedbackEl, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}] });
+            }
+            document.getElementById('qcm-validate').classList.add('hidden');
+            document.getElementById('qcm-next').classList.remove('hidden');
+        }
+
+        function nextQuestion() { currentQuestion++; showQuestion(); }
+
+        function startTimer() {
+            timeLeft = 60;
+            updateTimerDisplay();
+            clearInterval(timer);
+            timer = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) { clearInterval(timer); if (!answered) validateAnswer(); }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('timer-text').textContent = timeLeft;
+            const circle = document.getElementById('timer-circle');
+            circle.style.strokeDashoffset = 283 * (1 - timeLeft / 60);
+            if (timeLeft <= 10) { circle.classList.add('danger'); circle.classList.remove('warning'); }
+            else if (timeLeft <= 20) { circle.classList.add('warning'); circle.classList.remove('danger'); }
+            else { circle.classList.remove('warning', 'danger'); }
+        }
+
+        function showResults() {
+            clearInterval(timer);
+            document.getElementById('qcm-controls').classList.add('hidden');
+            document.getElementById('qcm-question').innerHTML = '';
+            document.getElementById('qcm-options').innerHTML = '';
+            document.getElementById('qcm-feedback').classList.add('hidden');
+            document.getElementById('qcm-results').classList.remove('hidden');
+            const percentage = Math.round((score / qcmQuestions.length) * 100);
+            let comment = '', color = '';
+            if (percentage >= 80) { comment = 'Excellent ! Maitrise parfaite du logarithme.'; color = 'text-emerald-400'; }
+            else if (percentage >= 60) { comment = 'Bien ! Continuez a vous entrainer.'; color = 'text-yellow-400'; }
+            else { comment = 'A revoir. Revoyez les proprietes et limites.'; color = 'text-red-400'; }
+            document.getElementById('qcm-score').innerHTML = `<span class="${color}">${score}/${qcmQuestions.length}</span> <span class="text-gray-400">(${percentage}%)</span><br><span class="text-lg">${comment}</span>`;
+            document.getElementById('qcm-details').innerHTML = `<p class="text-gray-400 mt-4">Repartition :</p><ul class="mt-2 space-y-1"><li class="text-emerald-400">Reponses correctes : ${score}</li><li class="text-red-400">Reponses incorrectes : ${qcmQuestions.length - score}</li></ul>`;
+        }
+
+        function restartQCM() {
+            document.getElementById('qcm-results').classList.add('hidden');
+            document.getElementById('qcm-start').classList.remove('hidden');
+            document.getElementById('qcm-progress').textContent = '1/10';
+            document.getElementById('qcm-bar').style.width = '10%';
+            document.getElementById('timer-text').textContent = '60';
+            document.getElementById('timer-circle').style.strokeDashoffset = 0;
+            document.getElementById('timer-circle').classList.remove('warning', 'danger');
+        }
+
+        // ===== MOBILE MENU =====
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => document.getElementById('mobile-menu').classList.add('hidden'));
+        });
+
+        // ===== SCROLL REVEAL =====
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        // ===== PARTICLES =====
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 25; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.width = (3 + Math.random() * 4) + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.background = Math.random() > 0.5 ? 'var(--accent-primary)' : 'var(--accent-alt)';
+                particle.style.animationDelay = Math.random() * 32 + 's';
+                particle.style.animationDuration = (26 + Math.random() * 15) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // ===== KATEX =====
+        function initKaTeX() {
+            if (typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}] });
+            }
+        }
+
+        // ===== SAVE DEFAULT CODES =====
+        function saveDefaultCodes() {
+            ['code1', 'code2', 'code3', 'code4'].forEach(id => { defaultCodes[id] = document.getElementById(id).value; });
+        }
+
+        // ===== INIT =====
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            initPyodide();
+            saveDefaultCodes();
+            setTimeout(initKaTeX, 500);
+        });
+    </script>
+</body>
+</html>
